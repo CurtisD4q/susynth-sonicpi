@@ -769,7 +769,7 @@ func (a *App) ctrlKey(r rune) {
 	case 's':
 		a.startPrompt("save", "save set as: ", a.setName)
 	case 'o':
-		a.startPrompt("load", "load set: ", "")
+		a.startPrompt("load", "open a set or a .rb file (path): ", "")
 		a.say("sets: "+a.listSets(), false)
 	case 'l':
 		a.errs = nil
@@ -1040,9 +1040,43 @@ func (a *App) saveSet(name string) {
 	a.say("saved "+p, false)
 }
 
+// maxOpenBytes bounds a .rb file opened from anywhere: a set is a few
+// kilobytes, and a huge file would stall the editor.
+const maxOpenBytes = 4 << 20
+
+// isPath is whether a typed name is a file rather than a set name: it
+// has a folder in it, or starts at home or the current folder.
+func isPath(s string) bool {
+	return strings.ContainsAny(s, `/\`) || strings.HasPrefix(s, "~") || strings.HasPrefix(s, ".")
+}
+
+// openPath is the full path of a .rb file typed as a path, with ~ expanded.
+func openPath(s string) (string, error) {
+	p := paths.Expand(s)
+	if abs, err := filepath.Abs(p); err == nil {
+		p = abs
+	}
+	if !strings.HasSuffix(p, ".rb") {
+		return "", errors.New("only .rb files can be opened")
+	}
+	return p, nil
+}
+
 func (a *App) loadSet(name string) {
-	p, err := setPath(name)
+	var p string
+	var err error
+	if isPath(name) {
+		p, err = openPath(name)
+	} else {
+		p, err = setPath(name)
+	}
 	var b []byte
+	if err == nil {
+		var fi os.FileInfo
+		if fi, err = os.Stat(p); err == nil && fi.Size() > maxOpenBytes {
+			err = errors.New("that file is too big to open as code")
+		}
+	}
 	if err == nil {
 		b, err = os.ReadFile(p)
 	}
@@ -1053,7 +1087,7 @@ func (a *App) loadSet(name string) {
 	a.ed.SetText(string(b))
 	a.lineSnap = a.ed.Lines()
 	a.lineEdits, a.runEpoch = nil, nil // lines from the old code no longer apply
-	a.setName, a.dirty = strings.TrimSuffix(name, ".rb"), false
+	a.setName, a.dirty = strings.TrimSuffix(filepath.Base(p), ".rb"), false
 	a.errs, a.marks = nil, map[int]bool{}
 	a.setFile = p
 	a.keepPlugSounds(p)

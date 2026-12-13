@@ -456,7 +456,7 @@ are doing. Press `Alt+r` then `1` for Tracks again. A wider terminal shows more 
 
 ### 12. Save, record and export
 
-* `^S` saves the set (as a `.rb` file); `^O` loads one. The Sets page lists them.
+* `^S` saves the set (as a `.rb` file); `^O` loads one by name. Give `^O` a path such as `~/music/tune.rb` to open a `.rb` file from anywhere on your computer. The Sets page lists the saved sets.
 * `^R` starts and stops recording what you hear to a 24-bit WAV file; the Recordings page lists them.
 * `Alt+x` exports a MIDI file. It runs your code silently in a second sandbox, so the music
   keeps playing.
@@ -1393,7 +1393,7 @@ GVerb's). `ring_mod`, `whammy` and `pitch_shift` depart from Sonic Pi's on purpo
 | `Alt+Enter` | run the whole buffer (Sonic Pi's Run) |
 | `^G` | stop every loop and thread (Sonic Pi's Stop) |
 | `^P` | stop, or run the whole buffer again |
-| `^R` | record a WAV · `^S` / `^O` save / load a set (`.rb`) |
+| `^R` | record a WAV · `^S` save a set (`.rb`) · `^O` open a set by name or a `.rb` file by its path |
 | `Shift` + arrows | select text (also with Home, End, PgUp, PgDn) · `^A` selects everything |
 | `^C` / `^X` / `^V` | copy / cut / paste the selection (with nothing selected: the whole line) |
 | `Backspace` / `Delete` | delete the selection, or one character |

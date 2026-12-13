@@ -514,7 +514,7 @@ var helpLines = []helpLine{
 	{key: "^G", text: "stop every live_loop and thread, like Sonic Pi's Stop"},
 	{key: "^P", text: "stop, or run the whole buffer again"},
 	{key: "^R", text: "start / stop recording a WAV"},
-	{key: "^S  ^O", text: "save / load a set by name (sets are .rb files)"},
+	{key: "^S  ^O", text: "save a set · open a set by name, or a .rb file by its path"},
 	{key: "Alt+u  n", text: "mute / unmute track n — a digit alone does nothing"},
 	{key: "Alt+k  n", text: "stop that track (Enter stops the loop under the cursor)"},
 	{key: "Alt+s  n", text: "solo track n (0 clears)"},
