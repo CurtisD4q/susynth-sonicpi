@@ -306,7 +306,12 @@ func (a *App) shutdown() {
 	a.stopAudio()
 	a.cfg.Theme = a.th.Name
 	a.cfg.BPM = a.eng.BPM()
+	// the set to open next time, which must be in the sets folder: one
+	// opened from elsewhere is not, and its name could be another set's
 	a.cfg.Set = a.setName
+	if a.setFile != "" && !inSetsFolder(a.setFile) {
+		a.cfg.Set = ""
+	}
 	_ = a.cfg.Save()
 }
 
@@ -767,10 +772,15 @@ func (a *App) ctrlKey(r rune) {
 	case 'r':
 		a.toggleRecord()
 	case 's':
-		a.startPrompt("save", "save set as: ", a.setName)
+		// a set opened from elsewhere is saved back where it came from
+		initial := a.setName
+		if a.setFile != "" && !inSetsFolder(a.setFile) {
+			initial = shortPath(a.setFile)
+		}
+		a.startPrompt("save", "save set as (name or path): ", initial)
 	case 'o':
-		a.startPrompt("load", "open a set or a .rb file (path): ", "")
-		a.say("sets: "+a.listSets(), false)
+		a.startPrompt("load", "open (set name or path, Tab completes): ", "")
+		a.say("sets: "+a.listSets()+"   · or a path to a .rb file anywhere: ~/songs/groove.rb", false)
 	case 'l':
 		a.errs = nil
 		a.say("error markers cleared — the log keeps them (Alt+l)", false)
@@ -924,6 +934,8 @@ func (a *App) promptKey(k key) {
 		if len(p.buf) > 0 {
 			p.buf = p.buf[:len(p.buf)-1]
 		}
+	case k.kind == kTab && !k.shift && (p.kind == "load" || p.kind == "save"):
+		a.tabInPrompt()
 	case k.kind == kRune && !k.alt:
 		p.buf = append(p.buf, k.r)
 	case k.kind == kPaste:
@@ -1023,9 +1035,14 @@ func setPath(name string) (string, error) {
 }
 
 func (a *App) saveSet(name string) {
-	p, err := setPath(name)
-	if err == nil {
+	p, err := setTarget(name, false)
+	if err == nil && !looksLikePath(name) {
 		_, err = paths.Ensure(paths.SetsDir())
+	}
+	if err == nil {
+		if st, e := os.Stat(filepath.Dir(p)); e != nil || !st.IsDir() {
+			err = fmt.Errorf("there is no folder %s", shortPath(filepath.Dir(p)))
+		}
 	}
 	if err == nil {
 		err = safefile.WriteString(p, a.ed.Text(), 0o644)
@@ -1034,64 +1051,34 @@ func (a *App) saveSet(name string) {
 		a.say("save failed: "+err.Error(), true)
 		return
 	}
-	a.setName, a.dirty = strings.TrimSuffix(name, ".rb"), false
+	a.setName, a.dirty = strings.TrimSuffix(filepath.Base(p), ".rb"), false
 	a.setFile = p
 	a.savePlugSounds(p)
-	a.say("saved "+p, false)
-}
-
-// maxOpenBytes bounds a .rb file opened from anywhere: a set is a few
-// kilobytes, and a huge file would stall the editor.
-const maxOpenBytes = 4 << 20
-
-// isPath is whether a typed name is a file rather than a set name: it
-// has a folder in it, or starts at home or the current folder.
-func isPath(s string) bool {
-	return strings.ContainsAny(s, `/\`) || strings.HasPrefix(s, "~") || strings.HasPrefix(s, ".")
-}
-
-// openPath is the full path of a .rb file typed as a path, with ~ expanded.
-func openPath(s string) (string, error) {
-	p := paths.Expand(s)
-	if abs, err := filepath.Abs(p); err == nil {
-		p = abs
-	}
-	if !strings.HasSuffix(p, ".rb") {
-		return "", errors.New("only .rb files can be opened")
-	}
-	return p, nil
+	a.say("saved "+shortPath(p), false)
 }
 
 func (a *App) loadSet(name string) {
-	var p string
-	var err error
-	if isPath(name) {
-		p, err = openPath(name)
-	} else {
-		p, err = setPath(name)
-	}
-	var b []byte
+	p, err := setTarget(name, true)
+	var text string
 	if err == nil {
-		var fi os.FileInfo
-		if fi, err = os.Stat(p); err == nil && fi.Size() > maxOpenBytes {
-			err = errors.New("that file is too big to open as code")
-		}
-	}
-	if err == nil {
-		b, err = os.ReadFile(p)
+		text, err = readSetFile(p)
 	}
 	if err != nil {
 		a.say("load failed: "+err.Error(), true)
 		return
 	}
-	a.ed.SetText(string(b))
+	a.ed.SetText(text)
 	a.lineSnap = a.ed.Lines()
 	a.lineEdits, a.runEpoch = nil, nil // lines from the old code no longer apply
 	a.setName, a.dirty = strings.TrimSuffix(filepath.Base(p), ".rb"), false
 	a.errs, a.marks = nil, map[int]bool{}
 	a.setFile = p
 	a.keepPlugSounds(p)
-	a.say("loaded "+a.setName+" — ^E runs a block, Alt+Enter runs everything", false)
+	from := ""
+	if !inSetsFolder(p) {
+		from = " from " + shortPath(filepath.Dir(p))
+	}
+	a.say("loaded "+a.setName+from+" — ^E runs a block, Alt+Enter runs everything", false)
 }
 
 func (a *App) listSets() string {
