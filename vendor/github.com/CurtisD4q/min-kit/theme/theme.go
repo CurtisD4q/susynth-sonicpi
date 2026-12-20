@@ -48,6 +48,14 @@ type Palette struct {
 	// the keyword's own colour. All optional: without Band the band is on
 	// SelBg, and without BandKey the keyword is the accent, reversed.
 	Band, BandKey, BandInk string
+
+	// Page is the background of a theme that paints its own instead of
+	// leaving the terminal's, with the text colour that goes on it (SGR):
+	// a high-contrast theme that must be black on any terminal, or a
+	// light page that must be light on a dark one. Every screen and pop-up
+	// is painted on it, so nothing shows the terminal's own colours.
+	// Optional: without it the terminal's own background shows.
+	Page string
 }
 
 // Complete reports whether every required role is set (Err is optional).
@@ -182,7 +190,30 @@ func fromRGB(s rgbSpec) Palette {
 		Band:     rgbBg(mix(s["text"], bg, 0.13)),
 		BandKey:  rgbBg(mix(s["accent"], bg, 0.62)),
 		BandInk:  rgbFg(bg),
+		Page:     pageOf(s),
 	}
+}
+
+// pageOf is the background a theme paints itself ("page"), or none. It
+// comes with the theme's text colour: what is written with no colour of
+// its own would otherwise be in the terminal's, which may not show on
+// this page (a dark terminal's light grey on a light page).
+func pageOf(s rgbSpec) string {
+	if page, ok := s["page"]; ok {
+		return rgbBg(page) + rgbFg(s["text"])
+	}
+	return ""
+}
+
+// FromColours is a whole palette from a theme's colours by role, as RGB
+// gives them ("accent", "bright", "text", "muted", "on", "amber", "selbg",
+// "err" and "bg", the background it is made for): the chips, stripe,
+// shadow and bands are worked out from them as for Mint's own themes. A
+// program with themes of its own hands them to Mint this way, so Mint's
+// parts (bands, footer, pop-ups) look like the rest of its screen. With
+// "page" too the theme paints that background itself (Palette.Page).
+func FromColours(c map[string][3]int) Palette {
+	return fromRGB(rgbSpec(c))
 }
 
 // mix is a of the way from b to c: 0 is b, 1 is c.
@@ -359,6 +390,143 @@ var presets = map[string]rgbSpec{
 		"selbg":  {0, 70, 120},
 		"err":    {255, 110, 110},
 	},
+	// Three light pages that are painted, not left to the terminal, so they
+	// are the same on a dark one: a pale grey, a golden sand and a light
+	// blue.
+	"silver": {
+		"bg":     {232, 232, 228},
+		"page":   {232, 232, 228},
+		"accent": {44, 82, 136},
+		"bright": {28, 64, 118},
+		"text":   {34, 36, 40},
+		"muted":  {96, 98, 104},
+		"on":     {24, 102, 44},
+		"amber":  {138, 78, 0},
+		"selbg":  {208, 212, 220},
+		"err":    {172, 28, 34},
+	},
+	"sand": {
+		"bg":     {242, 228, 192},
+		"page":   {242, 228, 192},
+		"accent": {122, 66, 12},
+		"bright": {92, 50, 8},
+		"text":   {56, 44, 26},
+		"muted":  {112, 96, 70},
+		"on":     {58, 98, 16},
+		"amber":  {132, 72, 0},
+		"selbg":  {226, 206, 158},
+		"err":    {164, 34, 26},
+	},
+	"sky": {
+		"bg":     {206, 226, 245},
+		"page":   {206, 226, 245},
+		"accent": {18, 74, 140},
+		"bright": {10, 56, 112},
+		"text":   {20, 34, 54},
+		"muted":  {70, 90, 116},
+		"on":     {18, 94, 46},
+		"amber":  {126, 68, 0},
+		"selbg":  {172, 202, 234},
+		"err":    {160, 22, 36},
+	},
+	// Very light pages: cream (paler than sand), orange, green and purple.
+	"cream": {
+		"bg":     {253, 249, 232},
+		"page":   {253, 249, 232},
+		"accent": {126, 86, 8},
+		"bright": {94, 62, 4},
+		"text":   {52, 46, 30},
+		"muted":  {112, 104, 80},
+		"on":     {50, 98, 22},
+		"amber":  {140, 78, 0},
+		"selbg":  {242, 233, 196},
+		"err":    {168, 32, 28},
+	},
+	"peach": {
+		"bg":     {255, 240, 228},
+		"page":   {255, 240, 228},
+		"accent": {158, 62, 14},
+		"bright": {118, 44, 8},
+		"text":   {60, 36, 24},
+		"muted":  {118, 90, 74},
+		"on":     {38, 98, 38},
+		"amber":  {124, 70, 0},
+		"selbg":  {252, 220, 196},
+		"err":    {166, 22, 40},
+	},
+	"meadow": {
+		"bg":     {236, 247, 236},
+		"page":   {236, 247, 236},
+		"accent": {26, 104, 56},
+		"bright": {18, 80, 40},
+		"text":   {24, 44, 30},
+		"muted":  {80, 104, 86},
+		"on":     {30, 94, 20},
+		"amber":  {126, 70, 0},
+		"selbg":  {208, 234, 210},
+		"err":    {164, 24, 36},
+	},
+	"lavender": {
+		"bg":     {245, 239, 252},
+		"page":   {245, 239, 252},
+		"accent": {100, 48, 156},
+		"bright": {74, 30, 124},
+		"text":   {40, 30, 56},
+		"muted":  {98, 86, 118},
+		"on":     {24, 96, 46},
+		"amber":  {124, 68, 0},
+		"selbg":  {228, 214, 246},
+		"err":    {164, 22, 48},
+	},
+	"ice": {
+		"bg":     {232, 242, 252},
+		"page":   {232, 242, 252},
+		"accent": {22, 78, 146},
+		"bright": {12, 58, 116},
+		"text":   {22, 36, 56},
+		"muted":  {74, 94, 120},
+		"on":     {18, 94, 46},
+		"amber":  {126, 68, 0},
+		"selbg":  {204, 224, 246},
+		"err":    {160, 22, 36},
+	},
+	// Dark pages lighter than the usual near-black: purple, blue and green.
+	"plum": {
+		"bg":     {58, 44, 74},
+		"page":   {58, 44, 74},
+		"accent": {214, 172, 250},
+		"bright": {242, 214, 255},
+		"text":   {238, 230, 246},
+		"muted":  {172, 158, 192},
+		"on":     {142, 222, 152},
+		"amber":  {242, 202, 112},
+		"selbg":  {90, 70, 116},
+		"err":    {255, 144, 154},
+	},
+	"denim": {
+		"bg":     {38, 52, 80},
+		"page":   {38, 52, 80},
+		"accent": {142, 192, 250},
+		"bright": {192, 222, 255},
+		"text":   {230, 236, 246},
+		"muted":  {152, 167, 192},
+		"on":     {132, 217, 162},
+		"amber":  {242, 202, 112},
+		"selbg":  {62, 82, 120},
+		"err":    {255, 144, 144},
+	},
+	"moss": {
+		"bg":     {40, 62, 48},
+		"page":   {40, 62, 48},
+		"accent": {152, 217, 162},
+		"bright": {204, 242, 204},
+		"text":   {230, 242, 232},
+		"muted":  {154, 178, 160},
+		"on":     {176, 232, 142},
+		"amber":  {242, 207, 112},
+		"selbg":  {64, 94, 74},
+		"err":    {255, 150, 144},
+	},
 	"high-contrast-light": {
 		"bg":     {255, 255, 255},
 		"accent": {0, 0, 170},
@@ -455,7 +623,7 @@ func sudoUserConfigPath() string {
 // Names lists the selectable themes.
 var Names = []string{"default-dark", "default-light", "terminal", "nord", "gruvbox", "dracula", "catppuccin",
 	"solarized-dark", "solarized-light", "tokyo-night", "rose-pine", "everforest", "one-dark",
-	"high-contrast", "high-contrast-light", "calm", "amber", "custom"}
+	"high-contrast", "high-contrast-light", "silver", "sand", "sky", "cream", "peach", "meadow", "lavender", "ice", "plum", "denim", "moss", "calm", "amber", "custom"}
 
 const sp = `[ \t\n\v\f\r]`
 
@@ -726,7 +894,8 @@ func write(themeName, lookName, badges string) error {
 // FromSpec overrides roles of base from a spec such as
 // "accent=#af87ff,text=253,selbg=#3a3a3a". Each value is a #rrggbb colour
 // (24-bit) or a 256-colour index. Roles: accent, bright, text, muted, on,
-// amber, selbg, err. Unknown roles and bad values are reported, and base
+// amber, selbg, err, and page (the background a theme paints itself,
+// Palette.Page). Unknown roles and bad values are reported, and base
 // is returned unchanged.
 func FromSpec(base Palette, spec string) (Palette, error) {
 	p := base
@@ -761,6 +930,8 @@ func FromSpec(base Palette, spec string) (Palette, error) {
 			p.Err = fg
 		case "selbg":
 			p.SelBg = bg
+		case "page":
+			p.Page = bg
 		default:
 			return base, fmt.Errorf("theme: unknown role %q", role)
 		}

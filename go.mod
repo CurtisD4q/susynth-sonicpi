@@ -1,14 +1,14 @@
 module github.com/susynth/susynth-sonicpi
 
-go 1.25.0
+go 1.25.5
 
 require (
-	github.com/CurtisD4q/min-base v0.0.0-20261204184524-f123127ca96a
-	github.com/CurtisD4q/min-contracts v0.0.0-20261205003154-370539c5ad12
-	github.com/CurtisD4q/min-kit v0.0.0-20261211233721-e644b443a833
-	github.com/CurtisD4q/min-media v0.0.0-20261204191802-ddb52ed0158b
-	github.com/CurtisD4q/min-sys v0.0.0-20261204185653-208e2b03d251
-	github.com/CurtisD4q/min-tools v0.0.0-20261204215913-df1dfa739941
+	github.com/CurtisD4q/min-base v0.0.0-20261220023859-3be6186620ce
+	github.com/CurtisD4q/min-contracts v0.0.0-20261220023907-c2fc7902a318
+	github.com/CurtisD4q/min-kit v0.0.0-20261220025318-9822e6a071c7
+	github.com/CurtisD4q/min-media v0.0.0-20261220023909-ca5a8ef5b7d3
+	github.com/CurtisD4q/min-sys v0.0.0-20261220023901-5ee73b0ff36d
+	github.com/CurtisD4q/min-tools v0.0.0-20261220023905-ebbfc69fd79c
 	github.com/ebitengine/oto/v3 v3.5.1
 	github.com/ebitengine/purego v0.11.0
 	github.com/jfreymuth/pulse v0.1.3

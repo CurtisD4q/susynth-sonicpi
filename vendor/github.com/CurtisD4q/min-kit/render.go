@@ -75,6 +75,7 @@ func SetPalette(p theme.Palette) bool {
 		// The terminal is not known yet; ScreenEnter fits it.
 		C = p
 	}
+	syncPage()
 	return true
 }
 
@@ -101,11 +102,18 @@ type canvas struct {
 	// (see view and area).
 	parent *canvas
 	dx, dy int
+
+	// bg is a background painted under all that is put here, even where
+	// what is put resets the colours: a pop-up's on a theme that paints
+	// its own page (Palette.Page).
+	bg string
 }
 
 func begin(h, w int) *canvas {
-	c := &canvas{w: w}
-	c.b.WriteString(term.Esc + "2J")
+	// On a theme that paints its own page, the screen is cleared to it
+	// and all that is drawn is on it.
+	c := &canvas{w: w, bg: C.Page}
+	c.b.WriteString(term.Reset + C.Page + term.Esc + "2J")
 	accCursor.row = 0
 	return c
 }
@@ -121,13 +129,117 @@ func (c *canvas) put(r, col int, s string) {
 	if !utf8.ValidString(s) {
 		s = strings.ToValidUTF8(s, "\uFFFD")
 	}
-	s = clipCells(s, c.w-col+1)
+	room := c.w - col + 1
+	if b := term.Bleed; b > 0 && c.parent == nil {
+		// the columns at each side that are outside the terminal (see
+		// term.Bleed): what is in them is not written
+		col, room = col-b, room-b
+		if col < 1 {
+			s, room, col = skipCells(s, 1-col), room-(1-col), 1
+		}
+	}
+	s = clipCells(s, room)
+	if s == "" {
+		return
+	}
+	if c.bg != "" {
+		s = onPage(s, c.bg)
+	}
 	if c.parent != nil {
 		c.parent.put(r+c.dy, col+c.dx, s)
 		return
 	}
 	c.b.WriteString(term.MoveTo(r, col))
 	c.b.WriteString(s)
+}
+
+// moveTo is the sequence that puts the cursor on row r, column col of the
+// screen as it is laid out.
+func moveTo(r, col int) string { return term.MoveTo(r, max(1, col-term.Bleed)) }
+
+// skipCells is s without its first n visible cells, keeping the escape
+// sequences among them, so what is left is in the colours it had. A
+// character two cells wide that is half cut leaves a space.
+func skipCells(s string, n int) string {
+	if n <= 0 {
+		return s
+	}
+	var b strings.Builder
+	for i := 0; i < len(s); {
+		if s[i] == 0x1b && i+1 < len(s) {
+			j := i + 2
+			switch s[i+1] {
+			case '[': // CSI: parameters, then a final byte 0x40-0x7e
+				for j < len(s) && (s[j] < 0x40 || s[j] > 0x7e) {
+					j++
+				}
+				if j < len(s) {
+					j++
+				}
+			case ']': // OSC: up to BEL or ESC \
+				for j < len(s) && s[j] != 0x07 && !(s[j] == 0x1b && j+1 < len(s) && s[j+1] == '\\') {
+					j++
+				}
+				if j < len(s) && s[j] == 0x07 {
+					j++
+				} else if j+1 < len(s) {
+					j += 2
+				}
+			}
+			b.WriteString(s[i:min(j, len(s))])
+			i = min(j, len(s))
+			continue
+		}
+		r, size := utf8.DecodeRuneInString(s[i:])
+		w := util.RuneWidth(r)
+		if n <= 0 && w > 0 {
+			b.WriteString(s[i:])
+			return b.String()
+		}
+		if n > 0 && w > n {
+			b.WriteString(strings.Repeat(" ", w-n))
+		}
+		if n > 0 {
+			n -= w
+		}
+		i += size
+	}
+	return b.String()
+}
+
+// resets are the SGR sequences that bring back the terminal's own
+// colours: a reset (0, or nothing), alone or with more after it, and the
+// default foreground (39) and background (49).
+var resets = regexp.MustCompile(`\x1b\[(?:0?|0;[0-9;:]*|39|49)m`)
+
+// onPage keeps s on the page (a theme's Page: its background, then its
+// text colour): after anything in s that would bring back the terminal's
+// own colours, the page's again. A reset that sets a background of its
+// own keeps it; the default background alone becomes the page's
+// background, and the default foreground its text colour, so a colour
+// set beside either is not lost.
+func onPage(s, page string) string {
+	if !strings.Contains(s, term.Esc) {
+		return page + s
+	}
+	bg, fg := page, ""
+	if i := strings.Index(page[1:], term.Esc); i >= 0 {
+		bg, fg = page[:i+1], page[i+1:]
+	}
+	return page + resets.ReplaceAllStringFunc(s, func(seq string) string {
+		switch {
+		case seq == term.Esc+"49m":
+			return bg
+		case seq == term.Esc+"39m":
+			if fg == "" {
+				return seq
+			}
+			return fg
+		case strings.Contains(seq, ";48;") || strings.Contains(seq, ";48:"):
+			return seq
+		}
+		return seq + page
+	})
 }
 
 // paint writes the frame and parks the (hidden) cursor at the top left.

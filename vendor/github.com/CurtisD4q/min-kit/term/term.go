@@ -114,8 +114,21 @@ var SizeFunc = func() (int, int) {
 	return 24, 80
 }
 
-// TermSize returns the terminal's rows and columns (24x80 if unknown).
-func TermSize() (int, int) { return SizeFunc() }
+// Bleed is how many columns at each side of what is laid out fall off the
+// terminal's edges. A screen keeps a blank column at each side; with Bleed
+// 1 those two columns are outside the terminal, so what is drawn runs
+// from the terminal's first column to its last. TermSize then reports the
+// width laid out (the terminal's and the columns outside it), a mouse
+// report's column is counted on that width too, and what draws takes
+// Bleed from each column it writes (and writes nothing outside).
+var Bleed int
+
+// TermSize returns the terminal's rows and columns (24x80 if unknown),
+// with the columns Bleed puts outside it.
+func TermSize() (int, int) {
+	h, w := SizeFunc()
+	return h, w + 2*Bleed
+}
 
 // ── input ────────────────────────────────────────────────────────────────────
 
@@ -377,6 +390,7 @@ func MouseKey(params string, press bool) *Key {
 	if InputLogging() {
 		LogNote("mouse report n=%d col=%d row=%d press=%v", n, col, row, press)
 	}
+	col += Bleed // as the screen is laid out
 	switch {
 	case !press:
 		if n&3 == 0 && n&64 == 0 && hooks.PointerRelease != nil && hooks.PointerRelease(row, col) {
@@ -390,7 +404,9 @@ func MouseKey(params string, press bool) *Key {
 		}
 		return Swallowed
 	}
-	if n == 0 && hooks.PointerPress != nil {
+	// The left button, with Shift, Alt or Ctrl held or not: a drag that
+	// starts with one of them held is followed too.
+	if n&^(4|8|16) == 0 && hooks.PointerPress != nil {
 		hooks.PointerPress(row, col)
 	}
 	return &Key{Mouse: &Mouse{Btn: n, Col: col, Row: row,

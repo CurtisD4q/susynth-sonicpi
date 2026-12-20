@@ -1,7 +1,5 @@
 package mint
 
-import "github.com/CurtisD4q/min-kit/term"
-
 // Panes a program draws itself (Screen.Draw, Pane.Draw).
 
 // drawAt is the Draw for pane index (0 is the screen's own first pane), or
@@ -43,11 +41,12 @@ func (s *Screen) paintCustom(cv *canvas, f func(*Paint, bool), top, rows, width 
 		return
 	}
 	p := NewPaint(width, rows)
+	p.top, p.left = cv.absRow(top), cv.absCol(1)
 	protect(func() { f(p, focused) })
 	for y := 0; y < rows; y++ {
 		cv.put(top+y, 1, p.row(y))
 	}
 	if focused && p.cursor {
-		s.cursor = term.MoveTo(cv.absRow(top+p.cy), cv.absCol(1+p.cx))
+		s.cursor = moveTo(cv.absRow(top+p.cy), cv.absCol(1+p.cx))
 	}
 }

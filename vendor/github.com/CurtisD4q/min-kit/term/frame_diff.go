@@ -71,9 +71,11 @@ func frameRows(frame string, h, w int) []string {
 					r, cc, _ := strings.Cut(params, ";")
 					row, col = atoiOr(r, 1)-1, atoiOr(cc, 1)-1
 				case 'J':
+					// a clear fills the screen with the background of the
+					// moment, as terminals do: a theme's page
 					for y := range grid {
 						for x := range grid[y] {
-							grid[y][x] = diffCell{r: ' '}
+							grid[y][x] = diffCell{r: ' ', sgr: sgr}
 						}
 					}
 				}
@@ -146,8 +148,9 @@ func render(grid [][]diffCell) []string {
 
 // ShowDiff writes frame, an h × w screen, sending only the rows that
 // differ from the last frame sent this way. tail goes after it (the
-// cursor).
+// cursor). w is the width TermSize gives.
 func ShowDiff(frame string, h, w int, tail string) {
+	w = max(1, w-2*Bleed) // w is the width laid out; the frame is written on the terminal's own
 	lastFrame.Lock()
 	lastFrame.s = frame + Esc + "H"
 	lastFrame.Unlock()

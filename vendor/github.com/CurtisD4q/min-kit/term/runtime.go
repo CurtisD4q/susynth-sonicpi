@@ -720,6 +720,7 @@ func (l1 *level1Runtime) quantizePalette(p theme.Palette) theme.Palette {
 		Bold:   p.Bold,
 		Dim:    p.Dim,
 		Err:    quant(p.Err, false),
+		Page:   quant(p.Page, true),
 	}
 }
 
@@ -756,14 +757,8 @@ func (l2 *level2Runtime) enterSeq() string {
 		b.WriteString(Esc + "?1049h")
 	}
 	b.WriteString(Esc + "?25l")
-	if l2.profile.SGRMouse {
-		b.WriteString(Esc + "?1000h")
-		if HoverWanted() {
-			// Every motion, button held or not: hover and pressed looks.
-			b.WriteString(Esc + "?1003h")
-		}
-		b.WriteString(Esc + "?1006h")
-	}
+	b.WriteString(pageOnSeq())
+	b.WriteString(mouseOnSeq())
 	if l2.profile.BracketedPaste {
 		b.WriteString(Esc + "?2004h")
 	}
@@ -773,6 +768,7 @@ func (l2 *level2Runtime) enterSeq() string {
 
 func (l2 *level2Runtime) leaveSeq() string {
 	var b strings.Builder
+	b.WriteString(pageOffSeq())
 	if l2.profile.BracketedPaste {
 		b.WriteString(Esc + "?2004l")
 	}
@@ -903,5 +899,105 @@ func HoverWanted() bool {
 	if v := util.Getenv("MIN_ACCESSIBLE"); v != "" && v != "0" {
 		return false
 	}
-	return rt.profile.SGRMouse && util.Getenv("MIN_HOVER") != "0"
+	return rt.profile.SGRMouse && !mouseOff.Load() && util.Getenv("MIN_HOVER") != "0"
 }
+
+// The terminal's own background.
+//
+// A program draws in whole cells, but a terminal's window is seldom a
+// whole number of them, and most add a little padding: a strip round the
+// edge that no program can draw on, in the terminal's own background. On
+// a theme that paints its page that strip would frame the page in another
+// colour. So while such a theme is on, the terminal is asked to make its
+// own background the page's (OSC 11), and to put its own back when the
+// screen is left (OSC 111). A terminal that knows neither ignores both.
+
+var page struct {
+	sync.Mutex
+	rgb  [3]int
+	want bool // a theme that paints its page is on
+	sent bool // the terminal has been asked for it
+}
+
+// SetPageColour says what the page of the theme in use is (red, green and
+// blue), or with nil that the theme leaves the background to the
+// terminal. On a screen already taken over the terminal is told at once.
+func SetPageColour(rgb *[3]int) {
+	page.Lock()
+	if rgb == nil {
+		page.want = false
+	} else {
+		page.want, page.rgb = true, *rgb
+	}
+	page.Unlock()
+	if screenActive {
+		if s := pageOnSeq(); s != "" {
+			Out(s)
+		} else {
+			Out(pageOffSeq())
+		}
+	}
+}
+
+// pageOnSeq asks the terminal for the page as its background: "" when
+// the theme paints none, or there are no colours.
+func pageOnSeq() string {
+	page.Lock()
+	defer page.Unlock()
+	if !page.want || rt.profile.ColorDepth == 0 || util.Getenv("MIN_PAGE") == "0" {
+		return ""
+	}
+	page.sent = true
+	return fmt.Sprintf(Esc[:1]+"]11;rgb:%02x/%02x/%02x"+Esc[:1]+"\\", page.rgb[0], page.rgb[1], page.rgb[2])
+}
+
+// pageOffSeq gives the terminal its own background back, if it was
+// asked for another.
+func pageOffSeq() string {
+	page.Lock()
+	defer page.Unlock()
+	if !page.sent {
+		return ""
+	}
+	page.sent = false
+	return Esc[:1] + "]111" + Esc[:1] + "\\"
+}
+
+// mouseOff is set while the program has given the mouse back to the
+// terminal (SetMouse).
+var mouseOff atomic.Bool
+
+// mouseOnSeq asks the terminal for mouse reports, as the profile allows
+// and SetMouse has it: "" when they are off.
+func mouseOnSeq() string {
+	if !rt.profile.SGRMouse || mouseOff.Load() {
+		return ""
+	}
+	s := Esc + "?1000h"
+	if HoverWanted() {
+		// Every motion, button held or not: hover and pressed looks.
+		s += Esc + "?1003h"
+	}
+	return s + Esc + "?1006h"
+}
+
+// SetMouse takes the mouse (on), or gives it back to the terminal (off),
+// so the terminal's own select and copy work again. It acts at once on a
+// screen already taken over, and on every one taken over after. Clicks,
+// the wheel and hover all stop while it is off. Mouse is on to start.
+func SetMouse(on bool) {
+	if mouseOff.Load() == !on {
+		return
+	}
+	if !on && screenActive && rt.profile.SGRMouse {
+		Out(Esc + "?1006l" + Esc + "?1003l" + Esc + "?1000l")
+	}
+	mouseOff.Store(!on)
+	if on && screenActive {
+		Out(mouseOnSeq())
+	}
+}
+
+// MouseOn reports whether the program has the mouse: the terminal can
+// report it (the profile) and SetMouse has not given it back.
+func MouseOn() bool { return rt.profile.SGRMouse && !mouseOff.Load() }
