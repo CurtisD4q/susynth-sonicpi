@@ -134,14 +134,14 @@ To **build** from source:
 
 | What | Needed? | Details |
 |---|---|---|
-| Go | Yes | 1.25 or newer. Dependencies are vendored, so no internet is needed. |
+| Go | Yes | 1.26 or newer. Dependencies are vendored, so no internet is needed. |
 | C compiler | No | The build uses `CGO_ENABLED=0`. |
 | make | Optional | For `make build`, `make dist` and `make test`; plain `go build` works too. |
 | C compiler + cgo | Optional | Only for `go test -race`. |
 
 ### Build from source
 
-Needs Go 1.25 or newer. Every library is vendored, so nothing else is fetched:
+Needs Go 1.26 or newer. Every library is vendored, so nothing else is fetched:
 
 ```
 git clone https://github.com/CurtisD4q/susynth-sonicpi
@@ -1462,7 +1462,7 @@ taken again.
 
 ### Build
 
-Needs Go 1.25+. Dependencies are vendored, so it builds offline. `make build` builds `susynth-sonicpi`
+Needs Go 1.26+. Dependencies are vendored, so it builds offline. `make build` builds `susynth-sonicpi`
 and `susynth-sonicpi-plughost`, the helper plug-ins run in; a release ships both, and `susynth-sonicpi install`
 puts both on the PATH, with the manual page (`cmd/susynth-sonicpi/susynth-sonicpi.1`, built into the program).
 A test keeps the page in step with `susynth-sonicpi help`: every command and flag there must be in it.

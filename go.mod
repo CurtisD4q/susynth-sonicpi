@@ -1,6 +1,8 @@
 module github.com/susynth/susynth-sonicpi
 
-go 1.25.5
+go 1.26.0
+
+toolchain go1.26.12
 
 require (
 	github.com/CurtisD4q/min-base v0.0.0-20261220023859-3be6186620ce
@@ -13,7 +15,7 @@ require (
 	github.com/ebitengine/purego v0.11.3
 	github.com/jfreymuth/pulse v0.1.3
 	github.com/tetratelabs/wazero v1.12.0
-	golang.org/x/sys v0.47.0
+	golang.org/x/sys v0.51.0
 )
 
 require (

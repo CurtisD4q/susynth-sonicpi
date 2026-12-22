@@ -30,7 +30,7 @@ jobs:
           go-version-file: go.mod
       - uses: golangci/golangci-lint-action@v8
         with:
-          version: v2.5.0
+          version: v2.16.0
 
   # What the race detector is too slow for: that Ruby's memory holds
   # steady when a set is run again many times (the tests sit out -race).
