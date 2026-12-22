@@ -1489,7 +1489,7 @@ go test -run '^$' -bench . ./internal/rubyvm                 # a round trip, a n
 
 ### Libraries
 
-* [wazero](https://github.com/tetratelabs/wazero) v1.11 (Apache-2.0): runs the Ruby sandbox.
+* [wazero](https://github.com/tetratelabs/wazero) v1.12 (Apache-2.0): runs the Ruby sandbox.
 * [ruby.wasm](https://github.com/ruby/ruby.wasm) 2.10.1 build of CRuby 4.0.0 (Ruby/BSD; MIT;
   the third-party parts of the build are listed in `internal/rubyvm/LICENSES`). Earlier builds
   left about 24 KB behind each time a block was left early through C (a `break` out of `each`,
