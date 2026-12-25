@@ -43,7 +43,7 @@ end
 * [Play with others](#play-with-others): Link, MIDI in and MIDI learn, live audio input, OSC
 * [Playing Sonic Pi code](#playing-sonic-pi-code): how much plays, the language, samples, synths, effects
 * [Keys](#keys)
-* [Reference](#reference): where things are kept, build, libraries, verification status, known gaps
+* [Reference](#reference): where things are kept, build, licence, libraries, verification status, known gaps
 
 The screenshots were taken in a terminal 120 columns wide, with audio off (so the bottom band says
 `audio: silent`) and, in most, one other Link program on the network.
@@ -1487,12 +1487,16 @@ susynth-sonicpi bench set.rb                                         # Ruby's st
 go test -run '^$' -bench . ./internal/rubyvm                 # a round trip, a note, each kind of note
 ```
 
-### Libraries
+### Licence
 
-What came from others, and under which licence, is in [THIRD-PARTY.md](THIRD-PARTY.md): the
-synths and effects are ported from Sonic Pi's designs, which are under several licences, among
-them the GPL 3.0 and the Eclipse Public License 2.0, and their filters follow SuperCollider's.
-`LICENSE` (Apache 2.0) is for what was written here.
+GPL-3.0 (`LICENSE`), copyright Curtis D4Q for the code written here.
+
+The synths and effects are ported from Sonic Pi's designs, which are under several licences,
+among them the GPL 3.0 and the Eclipse Public License 2.0, and their filters follow
+SuperCollider's (GPL). [THIRD-PARTY.md](THIRD-PARTY.md) lists what came from others and under
+which licence. Releases up to v1.4.1 have the Apache License 2.0 in them, and do not say this.
+
+### Libraries
 
 * [wazero](https://github.com/tetratelabs/wazero) v1.12 (Apache-2.0): runs the Ruby sandbox.
 * [ruby.wasm](https://github.com/ruby/ruby.wasm) 2.10.1 build of CRuby 4.0.0 (Ruby/BSD; MIT;

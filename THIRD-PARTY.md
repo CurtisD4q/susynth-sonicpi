@@ -4,8 +4,14 @@ A list of what is there and what its own pages say of it. It is not legal advice
 say what anyone may do. Sonic Pi's files were read at the commits `c5223008` (as it stood on
 28 November 2026, when most of this came in) and `68a38d0` (read on 25 December 2026).
 
-`LICENSE`, the Apache License 2.0, is for what was written here. The parts below came from others
-or follow others' work, and those have terms of their own.
+susynth-sonicpi as a whole is under the GNU General Public License, version 3.0 (`LICENSE`), by its
+owner's choice of 25 December 2026. Until then its pages said Apache License 2.0; what was given out
+before says so still. The parts below came from others or follow others' work, and are under the
+licences named here. The texts are in `licenses/`, in `internal/rubyvm/LICENSES` and in `vendor/`.
+
+**Where a part from Sonic Pi has no licence of its own**, it is kept under Sonic Pi's. That is the
+owner's choice too, and Sonic Pi's author was not asked. It is for two things: the random numbers and
+the `sc808_` drums. What Sonic Pi's page says of each is said beside it.
 
 ## In the program
 
@@ -13,7 +19,7 @@ or follow others' work, and those have terms of their own.
 | --- | --- | --- | --- |
 | CRuby 4.0.0, compiled to WebAssembly | `internal/rubyvm/ruby.wasm.gz` | the Ruby licence or BSD-2-Clause; ruby.wasm's own tooling is MIT; other parts are in `ruby.wasm-NOTICE` | the npm package `@ruby/4.0-wasm-wasi` 2.10.1. The texts are in `internal/rubyvm/LICENSES` |
 | 206 samples | `internal/synth/sonicpi_samples` | CC0 1.0 | Sonic Pi's `etc/samples`. The credits are in that folder's `README.md` |
-| 5 streams of random numbers | `internal/rubyvm/randstream` | none is named: neither Sonic Pi's `LICENSE.md` nor the `README.md` beside them speaks of these files | the sound data, byte for byte, of Sonic Pi's `etc/buffers/rand-stream*.wav` |
+| 5 streams of random numbers | `internal/rubyvm/randstream` | AGPL-3.0 or later, as Sonic Pi as a whole. Its page names none for these files by themselves, nor does the `README.md` beside them. The page as it stood on 28 November 2026 named no licence for the whole | the sound data, byte for byte, of Sonic Pi's `etc/buffers/rand-stream*.wav` |
 | the chord table and the scale table | `CHORDS` and `SCALES` in `internal/rubyvm/runtime.rb` | a short permission by Sam Aaron, at the head of each file: see "The permission" below | Sonic Pi's `chord.rb` and `scale.rb`, which say they were ported from Overtone's `pitch.clj` |
 | the way random numbers are read from the streams | `SPRng` in `internal/rubyvm/runtime.rb` | MIT, as Sonic Pi's page then said of its `app/` | written again after Sonic Pi's `SPRand` |
 | 48 synth voices | `internal/synth/native.go`, `native2.go`, `drums.go`, `pianodata.go`, `pianonoise.go` | by each design's file: see "The synths" | ported from Sonic Pi's designs; no file of Sonic Pi's is here |
@@ -36,7 +42,7 @@ The design each voice was ported from, under Sonic Pi's `etc/synthdefs/designs/`
 | --- | --- | --- |
 | `winwood_lead`, `bass_foundation`, `bass_highend` | `supercollider/`, a file for each | GPL-3.0. Each file says it was published under GPL v3 in SuperCollider's `stealthissound.scd` |
 | `organ_tonewheel` | `supercollider/organ_tonewheel.scd` | GPL-3.0. The file names two sources, one of which was also released under MIT |
-| the 16 `sc808_` drums | `supercollider/sc808.scd` | no formal licence text. Adapted from Yoshinosuke Horiuchi's SC-808, released free of charge with his published permission for free use, as Sonic Pi's page says |
+| the 16 `sc808_` drums | `supercollider/sc808.scd` | MIT, as Sonic Pi's page says of its designs in general. It says too that they are adapted from Yoshinosuke Horiuchi's SC-808, which was released free of charge with his published permission for free use and has no formal licence text |
 | `rhodey`, `gabberkick`, `kalimba`, `rodeo`, `piano` | `supercollider/`, a file for each | MIT, as Sonic Pi's page says of its designs in general. The first four name a design published elsewhere that they were made from |
 | `tb303`, `zawa`, `supersaw`, `prophet`, `hoover` | `overtone/…/retro.clj` | the Overtone designs' |
 | `growl`, `hollow`, `dark_ambience` | `overtone/…/atmos.clj` | the Overtone designs' |
