@@ -1489,6 +1489,11 @@ go test -run '^$' -bench . ./internal/rubyvm                 # a round trip, a n
 
 ### Libraries
 
+What came from others, and under which licence, is in [THIRD-PARTY.md](THIRD-PARTY.md): the
+synths and effects are ported from Sonic Pi's designs, which are under several licences, among
+them the GPL 3.0 and the Eclipse Public License 2.0, and their filters follow SuperCollider's.
+`LICENSE` (Apache 2.0) is for what was written here.
+
 * [wazero](https://github.com/tetratelabs/wazero) v1.12 (Apache-2.0): runs the Ruby sandbox.
 * [ruby.wasm](https://github.com/ruby/ruby.wasm) 2.10.1 build of CRuby 4.0.0 (Ruby/BSD; MIT;
   the third-party parts of the build are listed in `internal/rubyvm/LICENSES`). Earlier builds
@@ -1497,6 +1502,8 @@ go test -run '^$' -bench . ./internal/rubyvm                 # a round trip, a n
   hundred exceptions in one loop; CRuby 4.0 has the fix for both.
 * [oto](https://github.com/ebitengine/oto) v3.5.1 for audio output, with purego, jfreymuth/pulse
   and x/sys.
+* [go-mp3](https://github.com/hajimehoshi/go-mp3) and
+  [oggvorbis](https://github.com/jfreymuth/oggvorbis), which read MP3 and Ogg Vorbis files.
 * [min-kit](https://github.com/CurtisD4q/min-kit), pmin's terminal interface kit: it runs
   the terminal and draws everything around susynth-sonicpi's panes (the heading bands, the bottom band, the
   pages pop-up and the other pop-ups), the same way it does
