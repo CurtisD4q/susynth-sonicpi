@@ -1,5 +1,10 @@
 # susynth-sonicpi
 
+> **This program is no longer worked on.** What is here stays as it is, and v1.4.1 can still be
+> installed. Work goes on in [susynth](https://github.com/CurtisD4q/susynth), whose
+> [Sonic Pi module](https://github.com/CurtisD4q/susynth-sonicpi-module) has this program's effects.
+> susynth plays Glicol; it does not play Sonic Pi's language.
+
 A terminal instrument for live-coding music in **Sonic Pi's language**. You write
 `live_loop`s in an editor pane, press `^E`, and hear the change on the loop's next
 pass. One standalone Go binary: no cgo, no Ruby to install, no external player programs.
