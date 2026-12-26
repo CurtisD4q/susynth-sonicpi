@@ -1,5 +1,10 @@
 # susynth-sonicpi
 
+> **This program is no longer worked on.** What is here stays as it is, and v1.4.1 can still be
+> installed. Work goes on in [susynth](https://github.com/CurtisD4q/susynth), whose
+> [Sonic Pi module](https://github.com/CurtisD4q/susynth-sonicpi-module) has this program's effects.
+> susynth plays Glicol; it does not play Sonic Pi's language.
+
 A terminal instrument for live-coding music in **Sonic Pi's language**. You write
 `live_loop`s in an editor pane, press `^E`, and hear the change on the loop's next
 pass. One standalone Go binary: no cgo, no Ruby to install, no external player programs.
@@ -43,7 +48,7 @@ end
 * [Play with others](#play-with-others): Link, MIDI in and MIDI learn, live audio input, OSC
 * [Playing Sonic Pi code](#playing-sonic-pi-code): how much plays, the language, samples, synths, effects
 * [Keys](#keys)
-* [Reference](#reference): where things are kept, build, libraries, verification status, known gaps
+* [Reference](#reference): where things are kept, build, licence, libraries, verification status, known gaps
 
 The screenshots were taken in a terminal 120 columns wide, with audio off (so the bottom band says
 `audio: silent`) and, in most, one other Link program on the network.
@@ -1487,6 +1492,15 @@ susynth-sonicpi bench set.rb                                         # Ruby's st
 go test -run '^$' -bench . ./internal/rubyvm                 # a round trip, a note, each kind of note
 ```
 
+### Licence
+
+GPL-3.0 (`LICENSE`), copyright Curtis D4Q for the code written here.
+
+The synths and effects are ported from Sonic Pi's designs, which are under several licences,
+among them the GPL 3.0 and the Eclipse Public License 2.0, and their filters follow
+SuperCollider's (GPL). [THIRD-PARTY.md](THIRD-PARTY.md) lists what came from others and under
+which licence. Releases up to v1.4.1 have the Apache License 2.0 in them, and do not say this.
+
 ### Libraries
 
 * [wazero](https://github.com/tetratelabs/wazero) v1.12 (Apache-2.0): runs the Ruby sandbox.
@@ -1497,6 +1511,8 @@ go test -run '^$' -bench . ./internal/rubyvm                 # a round trip, a n
   hundred exceptions in one loop; CRuby 4.0 has the fix for both.
 * [oto](https://github.com/ebitengine/oto) v3.5.1 for audio output, with purego, jfreymuth/pulse
   and x/sys.
+* [go-mp3](https://github.com/hajimehoshi/go-mp3) and
+  [oggvorbis](https://github.com/jfreymuth/oggvorbis), which read MP3 and Ogg Vorbis files.
 * [min-kit](https://github.com/CurtisD4q/min-kit), pmin's terminal interface kit: it runs
   the terminal and draws everything around susynth-sonicpi's panes (the heading bands, the bottom band, the
   pages pop-up and the other pop-ups), the same way it does

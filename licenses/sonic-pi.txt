@@ -1,0 +1,78 @@
+What Sonic Pi's own files say of the parts that are here or are followed here, at
+commit 68a38d07b8bd7e261e05649228f365635641b55c
+(https://github.com/sonic-pi-net/sonic-pi). THIRD-PARTY.md says what
+comes from which.
+
+1. The Overtone designs (etc/synthdefs/designs/overtone/). Sonic Pi's
+LICENSE.md puts them under the Eclipse Public License 2.0 or, as its Secondary
+License, the GNU General Public License, version 2.0 or later, with the GNU
+Classpath Exception. The README.md in that folder:
+
+Copyright © 2012 - 2026 Sam Aaron
+
+Made available under the terms of the Eclipse Public License 2.0 (see
+LICENSE in this directory), which is available at
+http://www.eclipse.org/legal/epl-2.0.
+
+This Source Code may also be made available under the following Secondary
+Licenses when the conditions for such availability set forth in the Eclipse
+Public License, v. 2.0 are satisfied: GNU General Public License as published by
+the Free Software Foundation, either version 2 of the License, or (at your
+option) any later version, with the GNU Classpath Exception which is available
+at https://www.gnu.org/software/classpath/license.html.
+
+The notice at the head of the files there (this one is src/sonic_pi/fx.clj's):
+
+;;--
+;; This file is part of Sonic Pi: http://sonic-pi.net
+;; Full project source: https://github.com/samaaron/sonic-pi
+;; License: https://github.com/samaaron/sonic-pi/blob/main/LICENSE.md
+;;
+;; Copyright 2013, 2014, 2015 by Sam Aaron (http://sam.aaron.name).
+;; All rights reserved.
+;;
+;; Permission is granted for use, copying, modification, and
+;; distribution of modified versions of this work as long as this
+;; notice is included.
+
+The text of the Eclipse Public License 2.0 is in epl-2.0.txt, beside this file.
+That of the GNU General Public License, version 3, is this repository's LICENSE.
+
+2. The other designs (etc/synthdefs/designs/supercollider/), but for eight
+files LICENSE.md names and puts under the GNU General Public License, version 3;
+and the code in app/. LICENSE.md puts them under the MIT License; its section
+"Sonic Pi's code" gives the copyright line:
+
+Copyright (c) 2012 - 2026 Samuel Aaron and contributors (sam@sonic-pi.net)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+3. The chord and scale tables (app/server/ruby/lib/sonicpi/chord.rb and
+scale.rb) have this at their head:
+
+# Copyright 2013, 2014, 2015, 2016 by Sam Aaron (http://sam.aaron.name).
+# All rights reserved.
+#
+# Permission is granted for use, copying, modification, and
+# distribution of modified versions of this work as long as this
+# notice is included.
+
+4. Sonic Pi as a whole. LICENSE.md puts it under the GNU Affero General Public
+License, version 3.0 or later, and says that many of its parts are under other
+licences. The text is in agpl-3.0.txt, beside this file.
