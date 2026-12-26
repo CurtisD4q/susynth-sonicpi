@@ -22,6 +22,7 @@ the `sc808_` drums. What Sonic Pi's page says of each is said beside it.
 | 5 streams of random numbers | `internal/rubyvm/randstream` | AGPL-3.0 or later, as Sonic Pi as a whole. Its page names none for these files by themselves, nor does the `README.md` beside them. The page as it stood on 28 November 2026 named no licence for the whole | the sound data, byte for byte, of Sonic Pi's `etc/buffers/rand-stream*.wav` |
 | the chord table and the scale table | `CHORDS` and `SCALES` in `internal/rubyvm/runtime.rb` | a short permission by Sam Aaron, at the head of each file: see "The permission" below | Sonic Pi's `chord.rb` and `scale.rb`, which say they were ported from Overtone's `pitch.clj` |
 | the way random numbers are read from the streams | `SPRng` in `internal/rubyvm/runtime.rb` | MIT, as Sonic Pi's page then said of its `app/` | written again after Sonic Pi's `SPRand` |
+| `spread`, which places a number of hits evenly in a bar | `internal/rubyvm/runtime.rb` | MIT, as Sonic Pi's page then said of its `app/` | written again after `spread` in Sonic Pi's `lang/core.rb`, step for step |
 | 48 synth voices | `internal/synth/native.go`, `native2.go`, `drums.go`, `pianodata.go`, `pianonoise.go` | by each design's file: see "The synths" | ported from Sonic Pi's designs; no file of Sonic Pi's is here |
 | 38 effects | `internal/synth/fx*.go` | by each design's file: see "The effects" | ported from Sonic Pi's designs; no file of Sonic Pi's is here |
 | filters and other units the voices and effects share | the same files | GPL-3.0 for SuperCollider as a whole; the notice in its `FilterUGens.cpp` says version 2 or later | they follow SuperCollider's formulas, as the comments here say |
@@ -84,7 +85,7 @@ which has the same effects, says more of each.
 
 ## The permission
 
-Sonic Pi's `chord.rb`, `scale.rb`, its Overtone designs and `tech_saws.scd` have this at their head:
+Sonic Pi's `chord.rb`, `scale.rb`, both its files called `core.rb`, its Overtone designs and `tech_saws.scd` have this at their head:
 
 > Copyright 2013, 2014, 2015, 2016 by Sam Aaron (http://sam.aaron.name).
 > All rights reserved.
